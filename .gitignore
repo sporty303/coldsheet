@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.pytest_cache/
+.venv/
+venv/
+
+# Never commit real recovery material
+FOUND_password.txt
+recovered-*.txt
+*.sheet
+my_sheet*.json
+sheet.json
+words.txt
+mywords.txt
+
+# OS
+.DS_Store

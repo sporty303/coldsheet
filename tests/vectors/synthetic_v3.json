@@ -1,0 +1,45 @@
+{
+  "_comment": "SYNTHETIC test vector for coldsheet. No real wallet data. Generated with blocktrail-sdk-nodejs + bitcoinjs-lib 3.3.2.",
+  "password": "Coldsheet2017!",
+  "blobs_hex": {
+    "password_encrypted_secret": "0a29b9d9aa63f49aece8d0b8880000e93bd8bece6db3db07fbbe1172e8b36d840785a92ef6c29325427628066279c5fde03c5536ee61d00c8407c0809cd49faf509c4199d357ca2e3c94936cd880a5",
+    "encrypted_primary_seed": "0a4b1a2a0ac23c8be5b19b01000000af469e352bbd7aef55b257eb06ecc5dbf38415a112f74aeee9b97012de8c2e8bfab1a8164f10853ca5faa5cf0b8ee052c9c1f930051f13074ceb3523dc10be8b",
+    "backup_entropy": "3333333333333333333333333333333333333333333333333333333333333333"
+  },
+  "blocktrail_xpub": "xpub68v5jJiv6UGSMA7n3R2VmZhyK9B8WL5T8in4NH1JxWG8CZiX6puY4GjqYXDPgntdb2Z6veJNtwQ5N8U14H8h2GRERxFueAW4A6hBAps38sU",
+  "expected": {
+    "secret_hex": "1111111111111111111111111111111111111111111111111111111111111111",
+    "primary_seed_hex": "2222222222222222222222222222222222222222222222222222222222222222",
+    "master_xprv": "xprv9s21ZrQH143K4JWy34gUxVQhQnY9hnEV3tvrVHvEaunroY21xvCMzrj8MmJjnm9gMD8o4wkq63RdXdd8ALsb45Zgd8pDjuJLt9mx6dxKPsh",
+    "addresses": [
+      {
+        "path": "M/0'/0/0",
+        "address": "362LRZyHs56Js9J85sUtRaSu92HS7zt9DU"
+      },
+      {
+        "path": "M/0'/0/1",
+        "address": "3Dmpa2MeecrgmF8XYjGP79QM52PDSTkcLi"
+      },
+      {
+        "path": "M/0'/0/2",
+        "address": "3AbkKQeyBi9CgGDtqyuJs1KAJGyjv5xs2y"
+      },
+      {
+        "path": "M/0'/1/0",
+        "address": "3EBts1KC7LYwCz1wEoEwzU32EpqvfHQzQC"
+      },
+      {
+        "path": "M/0'/1/1",
+        "address": "3F1SpX2QvDj1HPfeA14rh85ANbarJs8vjU"
+      }
+    ]
+  },
+  "sheet": {
+    "format": "blocktrail_v3",
+    "encrypted_primary_seed": "library false shoot favorite promote bundle convince renew only amount abandon access virtual excuse start jeans kit kingdom hold quit race island blast lazy lottery public dwarf update puzzle inquiry total across teach gesture pepper voice box arctic detail awful device cool practice own rib ice enroll deal weird lens elephant champion inquiry intact stand knee awful violin tomorrow pair",
+    "backup_seed": "creek office smoke grid creek office smoke grid creek office smoke grid creek office smoke grid creek office smoke grid creek office smoke knock",
+    "password_encrypted_secret": "library eyebrow hover rebuild plate where hill other spawn session abandon achieve neck unable will soap record subway year label blame inmate soap rack always coil entry unique circle naive antenna shallow all because imitate wink adult clever sweet slow source goddess acid library antenna heart leaf tube ordinary art inquiry question pepper bundle false horn sudden ahead leisure lady",
+    "blocktrail_xpub": "xpub68v5jJiv6UGSMA7n3R2VmZhyK9B8WL5T8in4NH1JxWG8CZiX6puY4GjqYXDPgntdb2Z6veJNtwQ5N8U14H8h2GRERxFueAW4A6hBAps38sU",
+    "key_index": 0
+  }
+}

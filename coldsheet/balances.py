@@ -5,6 +5,11 @@ This is the only part of coldsheet that touches the network, and it sends
 password. It is a convenience for "is there anything here?"; skip it if you
 prefer to check addresses yourself.
 
+Privacy note: querying every address of a wallet from one IP lets the explorer
+(and any network observer) cluster those addresses together and tie them to your
+IP. If that matters to you, check balances through your own Electrum/Fulcrum node
+or over Tor rather than with ``--balance``.
+
 Uses the standard library only. BTC via mempool.space (fallback
 blockstream.info); BCH via the haskoin-store instance on blockchain.info
 (fallback api.haskoin.com), addressing P2SH scripts through CashAddr.
@@ -17,7 +22,8 @@ import urllib.request
 
 from .bip32 import b58decode
 
-_USER_AGENT = 'coldsheet/1.0 (+https://github.com/)'
+# Deliberately generic — no need to announce coldsheet to every explorer.
+_USER_AGENT = 'Mozilla/5.0'
 
 
 def _get(url, timeout=20):

@@ -9,14 +9,19 @@ dist/
 .venv/
 venv/
 
-# Never commit real recovery material
+# Never commit real recovery material.
+# Put your real sheet / wordlists in ./private/ — the whole folder is ignored.
+/private/*
+!/private/README.md
 FOUND_password.txt
 recovered-*.txt
 *.sheet
-my_sheet*.json
-sheet.json
+*sheet*.json
+!examples/example_sheet.json
+!tests/vectors/*.json
 words.txt
 mywords.txt
+*wordlist*.txt
 
 # OS
 .DS_Store

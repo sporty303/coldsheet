@@ -68,6 +68,46 @@ def test_mangle_is_deterministic_and_unique():
     assert 'Alice2020' in out or 'alice2020' in out
 
 
+def _mutate(field, transform):
+    data = dict(VECTOR['sheet'])
+    data[field] = transform(data[field])
+    return data
+
+
+def test_typo_raises_sheeterror_not_valueerror():
+    def swap_word(m):
+        words = m.split()
+        words[3] = 'zzzzzz'  # not a BIP39 word
+        return ' '.join(words)
+    data = _mutate('encrypted_primary_seed', swap_word)
+    try:
+        Sheet.from_dict(data)
+    except SheetError as exc:
+        assert 'encrypted_primary_seed' in str(exc)
+    else:
+        raise AssertionError('a non-BIP39 word should raise SheetError')
+
+
+def test_bad_xpub_raises_sheeterror_at_construction():
+    data = _mutate('blocktrail_xpub', lambda x: x[:-1] + ('X' if x[-1] != 'X' else 'Y'))
+    try:
+        Sheet.from_dict(data)
+    except SheetError as exc:
+        assert 'xpub' in str(exc).lower()
+    else:
+        raise AssertionError('a malformed xpub should raise SheetError up front')
+
+
+def test_search_isolates_raising_candidate():
+    sheet = _sheet()
+    # A non-encodable object among candidates must not abort the search.
+    class Bad:
+        def encode(self, *a, **k):
+            raise RuntimeError('boom')
+    candidates = [Bad(), VECTOR['password']]
+    assert passwords.search(sheet, candidates, workers=1) == VECTOR['password']
+
+
 if __name__ == '__main__':
     for name, fn in sorted(globals().items()):
         if name.startswith('test_') and callable(fn):

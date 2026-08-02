@@ -66,7 +66,8 @@ python -m coldsheet recover --sheet examples/example_sheet.json --password 'Cold
 
 Then do the same with your own sheet, in four steps:
 
-**1. Transcribe your sheet into a JSON file** (copy `examples/example_sheet.json`
+**1. Transcribe your sheet into a JSON file** — keep it in the git-ignored
+`private/` folder so you never commit a seed (copy `examples/example_sheet.json`
 and replace the values with the word blocks from your PDF):
 
 ```json
@@ -96,16 +97,23 @@ Blocktrail held, so recovery goes through your password instead.
 **2. Check that the sheet parses** (no password needed):
 
 ```bash
-python -m coldsheet decode --sheet my_sheet.json
+python -m coldsheet decode --sheet private/my_sheet.json
 ```
 
-**3. Unlock it with your password:**
+**3. Unlock it with your password.** Omit `--password` and coldsheet prompts for
+it, so it never lands in your shell history or in `ps` output:
 
 ```bash
-python -m coldsheet recover --sheet my_sheet.json --password 'your-password'
-python -m coldsheet recover --sheet my_sheet.json --password 'your-password' --balance
-python -m coldsheet recover --sheet my_sheet.json --password 'your-password' --show-xprv
+python -m coldsheet recover --sheet private/my_sheet.json                # prompts for the password
+python -m coldsheet recover --sheet private/my_sheet.json --show-xprv    # also print the master private key
+python -m coldsheet recover --sheet private/my_sheet.json --balance      # also check balances online (see note)
 ```
+
+> Avoid `--password 'secret'` on the command line for a real wallet — other users
+> can read it via `ps` and it is saved to your shell history. Use the prompt (as
+> above) or `--password-file`. `--balance` sends your addresses to public
+> explorers from your IP, which clusters the wallet and reveals your IP; for
+> privacy, check balances with your own node or over Tor.
 
 **4. Import the recovered wallet.** Load the master `xprv` (from `--show-xprv`)
 into a wallet you trust — Electrum for BTC, Electron Cash for BCH — or sweep the
@@ -119,9 +127,9 @@ generates the usual variations — capitalisation, year/symbol suffixes, leetspe
 two-word combinations:
 
 ```bash
-python -m coldsheet crack --sheet my_sheet.json --base 'name,dog,city,2017'
-python -m coldsheet crack --sheet my_sheet.json --words mywords.txt --max-depth 2
-python -m coldsheet crack --sheet my_sheet.json --words wordlist.txt --raw   # test verbatim
+python -m coldsheet crack --sheet private/my_sheet.json --base 'name,dog,city,2017'
+python -m coldsheet crack --sheet private/my_sheet.json --words private/mywords.txt --max-depth 2
+python -m coldsheet crack --sheet private/my_sheet.json --words private/wordlist.txt --raw  # test verbatim
 ```
 
 Every guess is checked locally against your sheet; nothing leaves your machine.

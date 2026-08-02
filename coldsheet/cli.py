@@ -83,12 +83,20 @@ def _print_wallet(wallet, args):
 def cmd_recover(args):
     sheet = _load_sheet(args.sheet)
     password = args.password
+    if password is not None:
+        print('Warning: a password passed with --password is visible to other users '
+              '(via `ps`) and saved in your shell history. Prefer --password-file or '
+              'the interactive prompt.', file=sys.stderr)
     if password is None and args.password_file:
         with open(args.password_file, encoding='utf-8') as fh:
             password = fh.read().rstrip('\n')
     if password is None:
         import getpass
-        password = getpass.getpass('Wallet password: ')
+        try:
+            password = getpass.getpass('Wallet password: ')
+        except (EOFError, KeyboardInterrupt):
+            print('\nNo password entered.', file=sys.stderr)
+            return 1
     try:
         wallet = sheet.unlock(password)
     except SheetError as exc:
@@ -100,6 +108,9 @@ def cmd_recover(args):
 
 def cmd_crack(args):
     sheet = _load_sheet(args.sheet)
+    if args.workers is not None and args.workers < 1:
+        print('--workers must be a positive integer', file=sys.stderr)
+        return 2
     if args.words:
         base = _read_words(args.words)
     elif args.base:
@@ -127,7 +138,9 @@ def cmd_crack(args):
     found = passwords.search(sheet, candidates, workers=args.workers, progress=progress)
     if found is not None:
         print(f'\nPASSWORD FOUND: {found!r}')
-        print(f'Now run:  coldsheet recover --sheet {args.sheet} --password {found!r}')
+        print(f'Now unlock the wallet (avoid putting the password on the command line):'
+              f'\n    coldsheet recover --sheet {args.sheet}'
+              f'\nand type the password when prompted.')
         return 0
     print(f'\nNo match among {len(candidates)} candidates.')
     return 1
@@ -169,7 +182,20 @@ def build_parser():
 def main(argv=None):
     parser = build_parser()
     args = parser.parse_args(argv)
-    return args.func(args)
+    try:
+        return args.func(args)
+    except SheetError as exc:
+        print(f'Error: {exc}', file=sys.stderr)
+        return 1
+    except FileNotFoundError as exc:
+        print(f'Error: file not found: {exc.filename}', file=sys.stderr)
+        return 1
+    except json.JSONDecodeError as exc:
+        print(f'Error: sheet is not valid JSON ({exc})', file=sys.stderr)
+        return 1
+    except KeyboardInterrupt:
+        print('\nInterrupted.', file=sys.stderr)
+        return 130
 
 
 if __name__ == '__main__':

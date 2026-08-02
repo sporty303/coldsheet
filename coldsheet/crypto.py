@@ -296,10 +296,12 @@ def mnemonic_to_bytes(mnemonic: str, verify_checksum: bool = True,
     """
     wl = wordlist or load_wordlist()
     words = _normalize(mnemonic).lower().split()
-    try:
-        indices = [wl.index(w) for w in words]
-    except ValueError as exc:
-        raise ValueError(f'word not in BIP39 wordlist: {exc.args[0]}') from None
+    indices = []
+    for word in words:
+        try:
+            indices.append(wl.index(word))
+        except ValueError:
+            raise ValueError(f'word not in BIP39 wordlist: {word}') from None
     bits = ''.join(format(i, '011b') for i in indices)
     if len(bits) % 33 != 0:
         raise ValueError(f'{len(words)} words is not a valid BIP39 length')

@@ -68,21 +68,52 @@ def _strip_mnemonic_padding(decoded: bytes) -> bytes:
     return data
 
 
-def _parse_blob(mnemonic: str) -> dict:
-    """Decode one block of words into the fields of its AES-GCM container."""
-    decoded = mnemonic_to_bytes(mnemonic, verify_checksum=True)
-    blob = _strip_mnemonic_padding(decoded)
-    salt_len = blob[0]
-    salt = blob[1:1 + salt_len]
-    offset = 1 + salt_len
-    iterations = int.from_bytes(blob[offset:offset + 4], 'little')
-    offset += 4
-    header = blob[:offset]                       # additional authenticated data
-    iv = blob[offset:offset + IV_LEN]
-    offset += IV_LEN
-    body = blob[offset:]
-    if len(body) < TAG_LEN:
-        raise SheetError('block too short to contain a GCM tag')
+# A checksum-valid but mis-transcribed header could carry an absurd iteration
+# count that would wedge PBKDF2 for hours; reject clearly out-of-range values.
+_MAX_ITERATIONS = 5_000_000
+
+
+def _decode_words(mnemonic: str, field: str) -> bytes:
+    """BIP39-decode one block, turning any error into an actionable SheetError."""
+    words = mnemonic.split()
+    try:
+        return mnemonic_to_bytes(mnemonic, verify_checksum=True)
+    except ValueError as exc:
+        message = str(exc)
+        if 'not in BIP39 wordlist' in message:
+            bad = message.rsplit(':', 1)[-1].strip()
+            pos = next((i + 1 for i, w in enumerate(words) if w.lower() == bad.lower()), None)
+            where = f'word {pos} ' if pos else ''
+            raise SheetError(f'{field}: {where}{bad!r} is not a BIP39 word') from None
+        if 'checksum' in message:
+            raise SheetError(f'{field}: BIP39 checksum failed — recheck this block '
+                             f'({len(words)} words)') from None
+        raise SheetError(f'{field}: {message}') from None
+
+
+def _parse_blob(mnemonic: str, field: str) -> dict:
+    """Decode one encrypted block into the fields of its AES-GCM container."""
+    decoded = _decode_words(mnemonic, field)
+    try:
+        blob = _strip_mnemonic_padding(decoded)
+        salt_len = blob[0]
+        salt = blob[1:1 + salt_len]
+        offset = 1 + salt_len
+        iterations = int.from_bytes(blob[offset:offset + 4], 'little')
+        offset += 4
+        header = blob[:offset]                   # additional authenticated data
+        iv = blob[offset:offset + IV_LEN]
+        offset += IV_LEN
+        body = blob[offset:]
+    except SheetError:
+        raise
+    except (IndexError, ValueError) as exc:
+        raise SheetError(f'{field}: not a valid v3 encrypted block ({exc})') from None
+    if len(iv) < IV_LEN or len(body) < TAG_LEN:
+        raise SheetError(f'{field}: block too short (truncated during transcription?)')
+    if not (0 < iterations <= _MAX_ITERATIONS):
+        raise SheetError(f'{field}: implausible PBKDF2 iteration count ({iterations}) '
+                         f'— this block looks corrupted')
     return {
         'salt': salt,
         'iterations': iterations,
@@ -108,10 +139,20 @@ class Sheet:
     def __init__(self, encrypted_primary_seed: str, password_encrypted_secret: str,
                  backup_seed: str, blocktrail_xpub: str, key_index: int = 0):
         self.blocktrail_xpub = blocktrail_xpub.strip()
-        self.key_index = int(key_index)
-        self.backup_entropy = mnemonic_to_bytes(backup_seed, verify_checksum=True)
-        self._password_blob = _parse_blob(password_encrypted_secret)
-        self._primary_blob = _parse_blob(encrypted_primary_seed)
+        try:
+            self.key_index = int(key_index)
+        except (TypeError, ValueError):
+            raise SheetError(f'key_index must be an integer, got {key_index!r}') from None
+        # Validate every field up front so `decode` is honest and `recover`
+        # fails fast with a clear message instead of crashing after the crypto.
+        try:
+            HDNode.from_xpub(self.blocktrail_xpub)
+        except ValueError as exc:
+            raise SheetError('blocktrail_xpub is not a valid mainnet xpub — recheck the '
+                             f'page-2 QR (KeyIndex 0, Path M/0\'): {exc}') from None
+        self.backup_entropy = _decode_words(backup_seed, 'backup_seed')
+        self._password_blob = _parse_blob(password_encrypted_secret, 'password_encrypted_secret')
+        self._primary_blob = _parse_blob(encrypted_primary_seed, 'encrypted_primary_seed')
 
     @classmethod
     def from_dict(cls, data: dict) -> 'Sheet':

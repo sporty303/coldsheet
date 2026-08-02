@@ -134,7 +134,12 @@ def _init_worker(sheet):
 
 
 def _check(password):
-    return password if _SHEET.try_password(password) is not None else None
+    # A single malformed candidate must never abort the whole search and hide a
+    # correct password further down the list.
+    try:
+        return password if _SHEET.try_password(password) is not None else None
+    except Exception:
+        return None
 
 
 def search(sheet, candidates, workers=None, progress=None, chunksize=32):
@@ -145,10 +150,14 @@ def search(sheet, candidates, workers=None, progress=None, chunksize=32):
     ``progress`` is an optional callback ``progress(tested, found_or_None)``.
     """
     candidates = list(candidates)
-    workers = workers or max(1, cpu_count() - 1)
+    workers = max(1, workers or (cpu_count() - 1))
     if workers == 1:
         for i, cand in enumerate(candidates, 1):
-            if sheet.try_password(cand) is not None:
+            try:
+                match = sheet.try_password(cand) is not None
+            except Exception:
+                match = False
+            if match:
                 if progress:
                     progress(i, cand)
                 return cand

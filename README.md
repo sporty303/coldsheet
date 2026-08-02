@@ -14,7 +14,7 @@ Pure Python, **no dependencies, no network, no accounts** — short enough to re
 end to end before you trust it with a seed.
 
 <p align="center">
-  <img src="assets/example-sheet.png" alt="Example BTC.com / Blocktrail wallet recovery data sheet (synthetic)" width="620">
+  <img src="https://raw.githubusercontent.com/sporty303/coldsheet/main/assets/example-sheet.png" alt="Example BTC.com / Blocktrail wallet recovery data sheet (synthetic)" width="620">
   <br>
   <em>A BTC.com / Blocktrail recovery sheet (this one is a synthetic demo — not a real wallet).</em>
 </p>
@@ -193,7 +193,7 @@ coldsheet is free and open-source. If it helped you recover your coins, a tip is
 warmly appreciated (and never expected):
 
 <p align="center">
-  <img src="assets/donate-btc.png" alt="Donate Bitcoin QR code" width="180">
+  <img src="https://raw.githubusercontent.com/sporty303/coldsheet/main/assets/donate-btc.png" alt="Donate Bitcoin QR code" width="180">
 </p>
 
 ```

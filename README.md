@@ -1,5 +1,9 @@
 # coldsheet
 
+[![PyPI](https://img.shields.io/pypi/v/coldsheet)](https://pypi.org/project/coldsheet/)
+[![Python](https://img.shields.io/pypi/pyversions/coldsheet)](https://pypi.org/project/coldsheet/)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+
 ### Recover your BTC from BTC.com and Blocktrail wallet backup sheets — offline, open-source, zero-dependency.
 
 If you own a **BTC.com** or **Blocktrail** *"Wallet Recovery Data Sheet"* (the PDF
@@ -53,6 +57,16 @@ sheet; coldsheet does the rest offline.
 ## Requirements
 
 Python 3.8+. Nothing else. (The BIP39 wordlist ships with the package.)
+
+## Install
+
+```bash
+pip install coldsheet     # gives you the `coldsheet` command
+```
+
+For an air-gapped recovery, prefer the source: clone the repo (or download the
+sdist), copy the folder to the offline machine and run `python -m coldsheet`.
+No install step is needed, and you can read every line first.
 
 ## Quick start
 
